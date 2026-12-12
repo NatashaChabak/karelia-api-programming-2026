@@ -1,0 +1,123 @@
+@baseUrl = http://localhost:3000
+@todoId = replace-with-id-from-post-response
+
+### test get todo that does not exist
+GET {{baseUrl}}/todos/10101
+
+### test get todos with specific state value
+GET {{baseUrl}}/todos?state=todo
+
+### test POST /todos
+POST {{baseUrl}}/todos
+Content-Type: application/json
+
+{
+  "title": "Finish weekly assignment",
+  "description": "The current assignment is nr 4",
+  "state": "todo"
+}
+
+### Create a todo (assignment example)
+POST {{baseUrl}}/todos
+Content-Type: application/json
+
+{
+  "title": "Write API documentation",
+  "description": "OpenAPI + README examples",
+  "state": "todo"
+}
+
+### Get all todos
+GET {{baseUrl}}/todos
+
+### Get todos filtered by state=doing
+GET {{baseUrl}}/todos?state=doing
+
+### Get todos filtered by state=done
+GET {{baseUrl}}/todos?state=done
+
+### Get a single todo (replace @todoId after POST)
+GET {{baseUrl}}/todos/{{todoId}}
+
+### Update a todo (PUT state to doing)
+PUT {{baseUrl}}/todos/{{todoId}}
+Content-Type: application/json
+
+{
+  "state": "doing"
+}
+
+### Update a todo (PUT title + state to done)
+PUT {{baseUrl}}/todos/{{todoId}}
+Content-Type: application/json
+
+{
+  "title": "Write API documentation (updated)",
+  "state": "done"
+}
+
+### Delete a todo
+DELETE {{baseUrl}}/todos/{{todoId}}
+
+### --- Client error tests ---
+
+### POST without title -> 400
+POST {{baseUrl}}/todos
+Content-Type: application/json
+
+{
+  "description": "Missing title",
+  "state": "todo"
+}
+
+### POST with invalid state -> 400
+POST {{baseUrl}}/todos
+Content-Type: application/json
+
+{
+  "title": "Invalid state example",
+  "state": "archived"
+}
+
+### POST with empty body -> 400
+POST {{baseUrl}}/todos
+Content-Type: application/json
+
+{}
+
+### POST with malformed JSON -> 400
+POST {{baseUrl}}/todos
+Content-Type: application/json
+
+{ title: "not valid json"
+
+### GET with invalid state query -> 400
+GET {{baseUrl}}/todos?state=archived
+
+### GET todo that does not exist -> 404
+GET {{baseUrl}}/todos/1000
+
+### PUT todo that does not exist -> 404
+PUT {{baseUrl}}/todos/1000
+Content-Type: application/json
+
+{
+  "state": "doing"
+}
+
+### PUT with invalid state -> 400
+PUT {{baseUrl}}/todos/{{todoId}}
+Content-Type: application/json
+
+{
+  "state": "archived"
+}
+
+### PUT with empty body -> 400
+PUT {{baseUrl}}/todos/{{todoId}}
+Content-Type: application/json
+
+{}
+
+### DELETE todo that does not exist -> 404
+DELETE {{baseUrl}}/todos/1000

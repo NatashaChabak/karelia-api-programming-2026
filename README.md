@@ -1,0 +1,123 @@
+# A4 – Todo REST API (Node.js + Express)
+
+Student: **Natalia Zhitnikova**  
+Course: API Programming  
+
+## What this project does
+
+A small RESTful Todo API that stores items in memory (array) and supports full CRUD:
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/todos` | Create a todo (`201`) |
+| `GET` | `/todos` | List todos; optional `?state=todo\|doing\|done` |
+| `GET` | `/todos/:id` | Get one todo (`200` / `404`) |
+| `PUT` | `/todos/:id` | Update fields (`200` / `400` / `404`) |
+| `DELETE` | `/todos/:id` | Delete todo (`204` / `404`) |
+
+### Data model
+
+```json
+{
+  "id": "uuid",
+  "title": "string (required)",
+  "description": "string (optional)",
+  "state": "todo | doing | done",
+  "dueDate": null,
+  "createdAt": 1730000000000,
+  "updatedAt": 1730000000000
+}
+```
+
+State is validated on create and update. Default state on create is `todo`.
+
+## How to run
+
+```bash
+npm install
+npm start
+```
+
+Server listens on `http://localhost:3000`.
+
+## How to test
+
+1. Start the server (`npm start`).
+2. Open `todos.rest` in VS Code / Cursor with the **REST Client** extension.
+3. Click **Send Request** above each test.
+
+`todos.rest` includes:
+
+- Samples from the course screenshot (`A4_screenshot.png`): missing id, filter by state, POST create
+- Happy-path CRUD examples from the assignment
+- Client-error cases: `400` / `404`
+
+You can also use curl, for example:
+
+```bash
+curl -s http://localhost:3000/todos
+curl -s -X POST http://localhost:3000/todos -H "Content-Type: application/json" -d "{\"title\":\"Demo\",\"state\":\"todo\"}"
+```
+
+## Validation and status codes
+
+| Situation | Status |
+|-----------|--------|
+| Todo created | `201` |
+| Success (GET/PUT) | `200` |
+| Deleted | `204` |
+| Missing/invalid title or state, empty/malformed body, bad `?state=` | `400` |
+| Unknown id | `404` |
+
+## Project structure
+
+```
+server.js          # Express app entry
+routes/todos.js    # Todo routes + in-memory store
+todos.rest         # REST Client tests
+A4.md              # Assignment description
+A4_screenshot.png  # Sample REST Client tests from the course
+package.json
+```
+
+## Report and reflection
+
+### Progress
+
+1. Read A4 requirements (CRUD, state filter, validation, HTTP codes).
+2. Implemented Express server with `express.json()` and `/todos` router.
+3. Used `uuid` for ids and an in-memory array as the database (as suggested in the hints).
+4. Added validation for title, state, body shape, and query filter.
+5. Wrote `todos.rest` covering screenshot samples, happy paths, and error paths.
+6. Verified endpoints manually with HTTP requests against `localhost:3000`.
+
+### What worked well
+
+- Express routing maps cleanly to REST resources.
+- Separating routes into `routes/todos.js` keeps `server.js` small.
+- REST Client makes it easy to document and replay tests next to the code.
+
+### Challenges
+
+- Cursor’s REST Client response preview can be empty; curl / saved JSON is a reliable fallback for checking bodies.
+- Keeping field names consistent (`createdAt` / `updatedAt` as in the data model).
+
+### What I learned
+
+- How to design CRUD endpoints and return correct status codes.
+- How query parameters (`req.query`) and path params (`req.params`) differ.
+- Why input validation belongs in the API before touching stored data.
+
+## Git
+
+Initialize and push when ready:
+
+```bash
+git init
+git add package.json package-lock.json server.js routes todos.rest README.md .gitignore A4.md A4_screenshot.png
+git commit -m "A4: Todo REST API with Express, validation, and REST Client tests"
+```
+
+Replace this section with your repository URL after pushing, for example:
+
+`https://github.com/<your-account>/API_2026`
