@@ -1,6 +1,35 @@
+# Dependencies
 node_modules/
+
+# Env / secrets
 .env
 *.log
 .DS_Store
+
+# Office temp files
 ~$*
+
+# Webex / tokens (do not publish)
+webex.rest
+curl_rooms.ps1
+rooms_response.json
 rooms_response_headers.txt
+
+# Earlier course setup screenshots (optional locally)
+screenshots/
+01_vscode_extensions.png
+02_nodejs.png
+03_git.png
+04_powershell_curl.png
+Node.png
+
+# Personal documents / other assignments
+*.pdf
+*.docx
+Git settings applied.txt
+Natalia Zhitnikova.docx
+в обработку CUsersnc1chDocumentsFle.txt
+
+# Assignment brief (keep local only)
+A4.md
+A4_screenshot.png
