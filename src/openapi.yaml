@@ -1,0 +1,218 @@
+openapi: 3.0.3
+info:
+  title: Todo REST API
+  version: 1.0.0
+  description: CRUD API for todo items. GET /todos can return JSON or CSV.
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+paths:
+  /:
+    get:
+      summary: API status
+      tags: [Status]
+      responses:
+        '200':
+          description: Server is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: running
+  /todos:
+    get:
+      summary: List todos
+      description: Returns JSON by default. Send Accept text/csv to get CSV.
+      tags: [Todos]
+      parameters:
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [todo, doing, done]
+          description: Filter by state
+        - name: Accept
+          in: header
+          required: false
+          schema:
+            type: string
+            enum: [application/json, text/csv]
+            default: application/json
+          description: Response format
+      responses:
+        '200':
+          description: Todo list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TodoItem'
+            text/csv:
+              schema:
+                type: string
+                example: |
+                  id,title,description,state,createdAt,updatedAt
+                  "abc","Write docs","OpenAPI","todo",1730000000000,1730000000000
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '406':
+          description: Accept type is not supported
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Create a todo
+      tags: [Todos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    delete:
+      summary: Delete all todos
+      tags: [Todos]
+      responses:
+        '204':
+          description: All todos deleted
+  /todos/{id}:
+    get:
+      summary: Get one todo
+      tags: [Todos]
+      parameters:
+        - $ref: '#/components/parameters/TodoId'
+      responses:
+        '200':
+          description: Todo item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Update a todo
+      tags: [Todos]
+      parameters:
+        - $ref: '#/components/parameters/TodoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoUpdate'
+      responses:
+        '200':
+          description: Updated todo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete one todo
+      tags: [Todos]
+      parameters:
+        - $ref: '#/components/parameters/TodoId'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    TodoId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    TodoItem:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        state:
+          type: string
+          enum: [todo, doing, done]
+        dueDate:
+          nullable: true
+        createdAt:
+          type: number
+        updatedAt:
+          type: number
+    TodoCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        state:
+          type: string
+          enum: [todo, doing, done]
+          default: todo
+        dueDate:
+          nullable: true
+      example:
+        title: Finish weekly assignment
+        description: The current assignment is nr 4
+        state: todo
+    TodoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        state:
+          type: string
+          enum: [todo, doing, done]
+        dueDate:
+          nullable: true
+      example:
+        state: doing
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Todo was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

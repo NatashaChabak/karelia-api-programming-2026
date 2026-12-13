@@ -33,6 +33,16 @@ describe('GET /todos', () => {
             .get('/todos?state=archived')
             .expect(400)
     })
+
+    test('responds with text/csv when Accept is text/csv', async () => {
+        const res = await request(app)
+            .get('/todos?state=todo')
+            .set('Accept', 'text/csv')
+            .expect('Content-Type', /text\/csv/)
+            .expect(200)
+        assert.match(res.text, /^id,title,description,state,createdAt,updatedAt/)
+        assert.match(res.text, /Study REST APIs/)
+    })
 })
 
 describe('GET /todos/:id', () => {

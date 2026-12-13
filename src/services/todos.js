@@ -198,3 +198,25 @@ export function deleteTodo(id) {
 export function clearTodos() {
     todos = []
 }
+
+// Header includes description because each data row contains it.
+export function toCsv(todos) {
+    return [
+        [
+            "id",
+            "title",
+            "description",
+            "state",
+            "createdAt",
+            "updatedAt"
+        ],
+        ...todos.map(item => [
+            item.id,
+            "\"" + item.title + "\"",
+            "\"" + item.description + "\"",
+            item.state,
+            item.createdAt,
+            item.updatedAt
+        ])
+    ].map(e => e.join(",")).join("\n")
+}

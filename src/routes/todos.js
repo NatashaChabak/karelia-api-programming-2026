@@ -7,7 +7,8 @@ import {
     createTodo,
     updateTodo,
     deleteTodo,
-    clearTodos
+    clearTodos,
+    toCsv
 } from '../services/todos.js'
 
 const router = express.Router()
@@ -33,7 +34,22 @@ router.post('/', (req, res) => {
 
 router.get('/', (req, res) => {
     try {
-        const todos = getAllTodos(req.query.state)
+        const state = req.query.state
+        const format = req.accepts(['application/json', 'text/csv'])
+        const todos = getAllTodos(state)
+
+        if (format === 'text/csv') {
+            res.type('text/csv')
+            return res.status(200).send(toCsv(todos))
+        }
+
+        if (!format) {
+            return res.status(406).json({
+                error: 'Not Acceptable',
+                message: 'Supported types: application/json, text/csv'
+            })
+        }
+
         return res.status(200).json(todos)
     } catch (err) {
         return sendError(res, err)

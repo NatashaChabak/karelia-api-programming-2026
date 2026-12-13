@@ -9,7 +9,8 @@ import {
     updateTodo,
     deleteTodo,
     clearTodos,
-    resetTodos
+    resetTodos,
+    toCsv
 } from '../src/services/todos.js'
 
 beforeEach(() => {
@@ -97,5 +98,12 @@ describe('Todo Service Tests', () => {
     test('clearTodos should remove all todos', () => {
         clearTodos()
         assert.equal(getAllTodos().length, 0)
+    })
+
+    test('toCsv should include a header and quoted title', () => {
+        const csv = toCsv(getAllTodos())
+        const [header, row] = csv.split('\n')
+        assert.equal(header, 'id,title,description,state,createdAt,updatedAt')
+        assert.match(row, /"Study REST APIs"/)
     })
 })

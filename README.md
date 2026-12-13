@@ -47,6 +47,10 @@ npm run dev
 
 Server listens on `http://localhost:3000`.
 
+OpenAPI documentation (Swagger UI): [http://localhost:3000/doc](http://localhost:3000/doc)
+
+`GET /todos` returns JSON by default. Send `Accept: text/csv` to get CSV.
+
 ## How to test
 
 Automated tests (no need to start the server; API tests use `app.js` via supertest):
@@ -90,11 +94,12 @@ curl -s -X POST http://localhost:3000/todos -H "Content-Type: application/json" 
 src/
   app.js              # Express app configuration (ES6)
   server.js           # HTTP server start
+  openapi.yaml        # OpenAPI document
   routes/
     index.js          # GET /
     todos.js          # HTTP handlers only
   services/
-    todos.js          # Todo logic + in-memory store
+    todos.js          # Todo logic, CSV helper, in-memory store
 tests/
   unit.test.js
   api.test.js
