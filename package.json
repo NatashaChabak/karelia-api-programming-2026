@@ -2,16 +2,22 @@
   "name": "api-2026-todo",
   "version": "1.0.0",
   "description": "A4 Todo REST API with Express (CRUD + validation)",
-  "main": "server.js",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
   },
-  "keywords": ["express", "rest", "todo", "api"],
+  "keywords": [
+    "express",
+    "rest",
+    "todo",
+    "api"
+  ],
   "author": "Natalia Zhitnikova",
   "license": "ISC",
+  "type": "module",
   "dependencies": {
-    "express": "^4.21.2",
-    "uuid": "^11.0.5"
+    "express": "^5.3.0",
+    "uuid": "^14.0.3"
   }
 }

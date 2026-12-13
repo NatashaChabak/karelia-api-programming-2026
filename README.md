@@ -38,6 +38,12 @@ npm install
 npm start
 ```
 
+For automatic restart while coding (course style):
+
+```bash
+npm run dev
+```
+
 Server listens on `http://localhost:3000`.
 
 ## How to test
@@ -72,12 +78,14 @@ curl -s -X POST http://localhost:3000/todos -H "Content-Type: application/json" 
 ## Project structure
 
 ```
-server.js          # Express app entry
-routes/todos.js    # Todo routes + in-memory store
-todos.rest         # REST Client tests
-A4.md              # Assignment description
-A4_screenshot.png  # Sample REST Client tests from the course
-package.json
+src/
+  app.js              # Express app configuration (ES6)
+  server.js           # HTTP server start
+  routes/
+    index.js          # GET /
+    todos.js          # Todo CRUD routes + in-memory store
+todos.rest            # REST Client tests
+package.json          # "type": "module", express 5, uuid 14
 ```
 
 ## Report and reflection
