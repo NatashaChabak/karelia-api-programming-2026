@@ -24,6 +24,7 @@ Node.png
 
 # Personal documents / other assignments
 *.pdf
+!API_Part1_NZhitnikova.pdf
 *.docx
 Git settings applied.txt
 Natalia Zhitnikova.docx
