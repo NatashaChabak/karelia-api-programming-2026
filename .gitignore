@@ -10,7 +10,6 @@ node_modules/
 ~$*
 
 # Webex / tokens (do not publish)
-webex.rest
 curl_rooms.ps1
 rooms_response.json
 rooms_response_headers.txt

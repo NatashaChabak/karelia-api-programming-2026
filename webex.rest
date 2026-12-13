@@ -1,0 +1,27 @@
+
+# https://developer.webex.com/docs/getting-started  (copy from "Your Personal Access Token")
+
+
+@baseUrl = https://webexapis.com/v1
+@token = YOUR_PERSONAL_ACCESS_TOKEN
+
+###  List rooms available for you
+# Endpoint: GET /rooms
+GET {{baseUrl}}/rooms
+Authorization: Bearer {{token}}
+
+### List messages in a room
+# Replace ROOM_ID with an "id" value from the rooms response above
+@roomId = Y2lzY29zcGFyazovL3VybjpURUFNOmV1LWNlbnRyYWwtMV9rL1JPT00vYmM2NjY0MDAtZjY2Ni0xMWYxLTlmNTEtNzUwOWVlODAzNjQw
+GET {{baseUrl}}/messages?roomId={{roomId}}
+Authorization: Bearer {{token}}
+
+###  BONUS – Post a new message to a room
+POST {{baseUrl}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "roomId": "{{roomId}}",
+  "text": "Hi,I send this message using the Webex API - method /messages"
+}
