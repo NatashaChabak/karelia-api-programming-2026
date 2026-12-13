@@ -13,7 +13,8 @@ A small RESTful Todo API that stores items in memory (array) and supports full C
 | `GET` | `/todos` | List todos; optional `?state=todo\|doing\|done` |
 | `GET` | `/todos/:id` | Get one todo (`200` / `404`) |
 | `PUT` | `/todos/:id` | Update fields (`200` / `400` / `404`) |
-| `DELETE` | `/todos/:id` | Delete todo (`204` / `404`) |
+| `DELETE` | `/todos/:id` | Delete one todo (`204` / `404`) |
+| `DELETE` | `/todos` | Clear all todos (`204`) |
 
 ### Data model
 
@@ -47,6 +48,14 @@ npm run dev
 Server listens on `http://localhost:3000`.
 
 ## How to test
+
+Automated tests (no need to start the server; API tests use `app.js` via supertest):
+
+```bash
+npm test
+```
+
+Manual tests:
 
 1. Start the server (`npm start`).
 2. Open `todos.rest` in VS Code / Cursor with the **REST Client** extension.
@@ -83,9 +92,14 @@ src/
   server.js           # HTTP server start
   routes/
     index.js          # GET /
-    todos.js          # Todo CRUD routes + in-memory store
+    todos.js          # HTTP handlers only
+  services/
+    todos.js          # Todo logic + in-memory store
+tests/
+  unit.test.js
+  api.test.js
 todos.rest            # REST Client tests
-package.json          # "type": "module", express 5, uuid 14
+package.json
 ```
 
 ## Report and reflection

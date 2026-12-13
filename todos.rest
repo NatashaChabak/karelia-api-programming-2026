@@ -59,6 +59,9 @@ Content-Type: application/json
 ### Delete a todo
 DELETE {{baseUrl}}/todos/{{todoId}}
 
+### Clear all todos
+DELETE {{baseUrl}}/todos
+
 ### --- Client error tests ---
 
 ### POST without title -> 400
