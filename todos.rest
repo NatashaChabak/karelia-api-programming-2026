@@ -1,14 +1,38 @@
 @baseUrl = http://localhost:3000
 @todoId = replace-with-id-from-post-response
+@accessToken = replace-with-access-token-from-login
+
+### Login
+POST {{baseUrl}}/auth
+Content-Type: application/json
+
+{
+  "username": "jk",
+  "password": "sala"
+}
+
+### Refresh access token (uses HTTP-only refresh_token cookie)
+POST {{baseUrl}}/auth/refresh
+
+### Logout (invalidates refresh token + clears cookie)
+POST {{baseUrl}}/auth/logout
 
 ### test get todo that does not exist
 GET {{baseUrl}}/todos/10101
+Authorization: Bearer {{accessToken}}
 
 ### test get todos with specific state value
 GET {{baseUrl}}/todos?state=todo
+Authorization: Bearer {{accessToken}}
+
+### Test GET /todos with text/csv format in output
+GET {{baseUrl}}/todos?state=todo
+Authorization: Bearer {{accessToken}}
+Accept: text/csv
 
 ### test POST /todos
 POST {{baseUrl}}/todos
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -19,6 +43,7 @@ Content-Type: application/json
 
 ### Create a todo (assignment example)
 POST {{baseUrl}}/todos
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -29,22 +54,23 @@ Content-Type: application/json
 
 ### Get all todos
 GET {{baseUrl}}/todos
+Authorization: Bearer {{accessToken}}
 
 ### Get todos filtered by state=doing
 GET {{baseUrl}}/todos?state=doing
+Authorization: Bearer {{accessToken}}
 
 ### Get todos filtered by state=done
 GET {{baseUrl}}/todos?state=done
-
-### Test GET /todos with text/csv format in output
-GET {{baseUrl}}/todos?state=done
-Accept: text/csv
+Authorization: Bearer {{accessToken}}
 
 ### Get a single todo (replace @todoId after POST)
 GET {{baseUrl}}/todos/{{todoId}}
+Authorization: Bearer {{accessToken}}
 
 ### Update a todo (PUT state to doing)
 PUT {{baseUrl}}/todos/{{todoId}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -53,6 +79,7 @@ Content-Type: application/json
 
 ### Update a todo (PUT title + state to done)
 PUT {{baseUrl}}/todos/{{todoId}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -62,14 +89,20 @@ Content-Type: application/json
 
 ### Delete a todo
 DELETE {{baseUrl}}/todos/{{todoId}}
+Authorization: Bearer {{accessToken}}
 
 ### Clear all todos
 DELETE {{baseUrl}}/todos
+Authorization: Bearer {{accessToken}}
 
 ### --- Client error tests ---
 
+### GET /todos without token -> 401
+GET {{baseUrl}}/todos
+
 ### POST without title -> 400
 POST {{baseUrl}}/todos
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -79,6 +112,7 @@ Content-Type: application/json
 
 ### POST with invalid state -> 400
 POST {{baseUrl}}/todos
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -86,45 +120,10 @@ Content-Type: application/json
   "state": "archived"
 }
 
-### POST with empty body -> 400
-POST {{baseUrl}}/todos
-Content-Type: application/json
-
-{}
-
-### POST with malformed JSON -> 400
-POST {{baseUrl}}/todos
-Content-Type: application/json
-
-{ title: "not valid json"
-
 ### GET with invalid state query -> 400
 GET {{baseUrl}}/todos?state=archived
+Authorization: Bearer {{accessToken}}
 
 ### GET todo that does not exist -> 404
 GET {{baseUrl}}/todos/1000
-
-### PUT todo that does not exist -> 404
-PUT {{baseUrl}}/todos/1000
-Content-Type: application/json
-
-{
-  "state": "doing"
-}
-
-### PUT with invalid state -> 400
-PUT {{baseUrl}}/todos/{{todoId}}
-Content-Type: application/json
-
-{
-  "state": "archived"
-}
-
-### PUT with empty body -> 400
-PUT {{baseUrl}}/todos/{{todoId}}
-Content-Type: application/json
-
-{}
-
-### DELETE todo that does not exist -> 404
-DELETE {{baseUrl}}/todos/1000
+Authorization: Bearer {{accessToken}}

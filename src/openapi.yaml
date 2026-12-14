@@ -1,16 +1,24 @@
 openapi: 3.0.3
 info:
   title: Todo REST API
-  version: 1.0.0
-  description: CRUD API for todo items. GET /todos can return JSON or CSV.
+  version: 1.1.0
+  description: |
+    CRUD API for todo items with JWT authentication.
+    Login at POST /auth, then send Authorization Bearer access_token for /todos.
+    Refresh token is stored in an HTTP-only cookie (path /auth).
 servers:
   - url: http://localhost:3000
     description: Local development server
+tags:
+  - name: Status
+  - name: Auth
+  - name: Todos
 paths:
   /:
     get:
       summary: API status
       tags: [Status]
+      security: []
       responses:
         '200':
           description: Server is running
@@ -22,11 +30,80 @@ paths:
                   status:
                     type: string
                     example: running
+  /auth:
+    post:
+      summary: Login
+      description: Returns access token in JSON. Refresh token is set as HTTP-only cookie.
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  example: jk
+                password:
+                  type: string
+                  example: sala
+      responses:
+        '200':
+          description: Logged in
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: HTTP-only refresh_token cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      description: Uses refresh_token cookie to issue a new access token.
+      tags: [Auth]
+      security: []
+      responses:
+        '200':
+          description: New access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/logout:
+    post:
+      summary: Logout
+      description: Clears refresh cookie and invalidates the refresh token server-side.
+      tags: [Auth]
+      security: []
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
   /todos:
     get:
       summary: List todos
       description: Returns JSON by default. Send Accept text/csv to get CSV.
       tags: [Todos]
+      security:
+        - bearerAuth: []
       parameters:
         - name: state
           in: query
@@ -55,20 +132,23 @@ paths:
             text/csv:
               schema:
                 type: string
-                example: |
-                  id,title,description,state,createdAt,updatedAt
-                  "abc","Write docs","OpenAPI","todo",1730000000000,1730000000000
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '406':
           description: Accept type is not supported
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     post:
       summary: Create a todo
       tags: [Todos]
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -84,16 +164,28 @@ paths:
                 $ref: '#/components/schemas/TodoItem'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     delete:
       summary: Delete all todos
       tags: [Todos]
+      security:
+        - bearerAuth: []
       responses:
         '204':
           description: All todos deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /todos/{id}:
     get:
       summary: Get one todo
       tags: [Todos]
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/TodoId'
       responses:
@@ -103,11 +195,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TodoItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     put:
       summary: Update a todo
       tags: [Todos]
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/TodoId'
       requestBody:
@@ -125,19 +223,35 @@ paths:
                 $ref: '#/components/schemas/TodoItem'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     delete:
       summary: Delete one todo
       tags: [Todos]
+      security:
+        - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/TodoId'
       responses:
         '204':
           description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from POST /auth (expires in 15 minutes)
   parameters:
     TodoId:
       name: id
@@ -146,6 +260,30 @@ components:
       schema:
         type: string
   schemas:
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          type: string
+        access_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 900
+    TokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 900
     TodoItem:
       type: object
       properties:
@@ -210,8 +348,20 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid token / credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     NotFound:
       description: Todo was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limit exceeded
       content:
         application/json:
           schema:

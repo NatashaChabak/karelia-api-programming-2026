@@ -49,6 +49,24 @@ Server listens on `http://localhost:3000`.
 
 OpenAPI documentation (Swagger UI): [http://localhost:3000/doc](http://localhost:3000/doc)
 
+Copy `.env.example` to `.env` and set JWT secrets before running in production-like setups.
+
+### Authentication (JWT)
+
+| Endpoint | Auth | Notes |
+|----------|------|--------|
+| `GET /` | public | status |
+| `POST /auth` | public | login → access token + HTTP-only refresh cookie |
+| `POST /auth/refresh` | refresh cookie | new access token (15 min) |
+| `POST /auth/logout` | refresh cookie | clears cookie + invalidates refresh token |
+| `/todos/*` | Bearer access token | required |
+
+Demo users: `jk` / `sala`, `student` / `pass`.
+
+Access token lifetime: **15 minutes**. Refresh token: **7 days** (HTTP-only cookie, path `/auth`).
+
+Rate limiting: **100 requests / 15 minutes** per IP (disabled/high limit in tests).
+
 `GET /todos` returns JSON by default. Send `Accept: text/csv` to get CSV.
 
 ## How to test
@@ -94,16 +112,22 @@ curl -s -X POST http://localhost:3000/todos -H "Content-Type: application/json" 
 src/
   app.js              # Express app configuration (ES6)
   server.js           # HTTP server start
-  openapi.yaml        # OpenAPI document
+  openapi.yaml        # OpenAPI document (JWT + CSV)
+  middleware/
+    verifytoken.js    # Bearer access token check
+  databases/
+    auth.js           # In-memory users
   routes/
     index.js          # GET /
+    auth.js           # login / refresh / logout
     todos.js          # HTTP handlers only
   services/
+    auth.js           # JWT + refresh store
     todos.js          # Todo logic, CSV helper, in-memory store
 tests/
   unit.test.js
   api.test.js
-todos.rest            # REST Client tests
+todos.rest            # REST Client tests (with auth)
 package.json
 ```
 
