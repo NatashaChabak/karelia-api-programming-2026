@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "gql": "node graphql/app.js",
+    "gql:dev": "node --watch graphql/app.js",
     "test": "node --test tests/unit.test.js tests/api.test.js",
     "test:unit": "node --test tests/unit.test.js",
     "test:api": "node --test tests/api.test.js"
@@ -14,22 +16,29 @@
     "express",
     "rest",
     "todo",
-    "api"
+    "api",
+    "graphql"
   ],
   "author": "Natalia Zhitnikova",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@apollo/server": "^5.5.4",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
     "express": "^5.3.0",
     "express-rate-limit": "^7.5.0",
+    "graphql": "^16.15.0",
     "jsonwebtoken": "^9.0.3",
+    "mariadb": "^3.5.5",
     "swagger-ui-express": "^5.0.1",
     "uuid": "^14.0.3",
     "yaml": "^2.8.1"
   },
   "devDependencies": {
     "supertest": "^7.3.2"
+  },
+  "overrides": {
+    "@graphql-tools/utils": "^12.0.2"
   }
 }

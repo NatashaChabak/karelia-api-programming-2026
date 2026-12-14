@@ -1,0 +1,66 @@
+# Example GraphQL operations for documentation / Apollo Sandbox
+
+mutation Login {
+  login(username: "jk", password: "sala") {
+    username
+    access_token
+    token_type
+    expires_in
+  }
+}
+
+query GetAllTodos {
+  getAllTodos {
+    id
+    title
+    description
+    state
+    dueDate
+    createdAt
+    updatedAt
+  }
+}
+
+query GetTodosByState {
+  getAllTodos(state: "todo") {
+    id
+    title
+    state
+  }
+}
+
+query GetTodoById {
+  getTodoById(id: "00000000-0000-0000-0000-000000000000") {
+    id
+    title
+    description
+    state
+  }
+}
+
+mutation AddTodo {
+  addTodo(
+    title: "Finish GraphQL assignment"
+    description: "Use MariaDB todoitems"
+    state: "todo"
+  ) {
+    id
+    title
+    state
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateTodo {
+  updateTodo(id: "00000000-0000-0000-0000-000000000000", state: "doing") {
+    id
+    title
+    state
+    updatedAt
+  }
+}
+
+mutation DeleteTodo {
+  deleteTodo(id: "00000000-0000-0000-0000-000000000000")
+}

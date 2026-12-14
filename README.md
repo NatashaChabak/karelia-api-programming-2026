@@ -49,6 +49,22 @@ Server listens on `http://localhost:3000`.
 
 OpenAPI documentation (Swagger UI): [http://localhost:3000/doc](http://localhost:3000/doc)
 
+## GraphQL API (Apollo Server 5)
+
+Same todo operations against MariaDB `RestAPI.todoitems` (Azure). Lesson-style layout under `graphql/`.
+
+```bash
+npm run gql
+# or
+npm run gql:dev
+```
+
+- Endpoint / Apollo Sandbox docs: [http://localhost:4000/](http://localhost:4000/)
+- Full GraphQL documentation: [`graphql/README.md`](graphql/README.md)
+- Example operations: [`graphql/operations.graphql`](graphql/operations.graphql)
+
+Login via GraphQL `login` mutation (MariaDB `auth` table, e.g. `jk` / `sala`), then send header `Authorization: Bearer <access_token>`.
+
 Copy `.env.example` to `.env` and set JWT secrets before running in production-like setups.
 
 ### Authentication (JWT)

@@ -1,8 +1,7 @@
 # Dependencies
 node_modules/
 
-# Env / secrets
-.env
+# Env is included for this course assignment (required in GitHub repo)
 *.log
 .DS_Store
 
@@ -26,6 +25,7 @@ Node.png
 *.pdf
 !API_Part1_NZhitnikova.pdf
 !API_Part2_NZhitnikova.pdf
+!API_Part3_NZhitnikova.pdf    
 *.docx
 Git settings applied.txt
 Natalia Zhitnikova.docx
